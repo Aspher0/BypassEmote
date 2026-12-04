@@ -50,7 +50,7 @@ The settings are configured the best way possible in my opinion, so you shouldn'
 
 **Q**: Is this safe to use?<br/>
 **A**: With Emote Swap, yes. BypassEmote will create an animation mod like any other one you may find on modding websites.<br/>
-With Direct Play, the safe mode tries to prevent this by forcing you to be in idle pose 0. I try to do everything in my power to minimize any possible risk, but 100% safety just can not be achieved in Direct Play mode. See [issue #7](https://github.com/Aspher0/BypassEmote/issues/7) for more informations.
+With Direct Play, the safe mode tries to prevent sending wrong stuff by forcing you to be in idle pose 0. I try to do everything in my power to minimize any possible risk, but 100% safety just can not be achieved in Direct Play mode. See [issue #7](https://github.com/Aspher0/BypassEmote/issues/7) for more informations.
 
 **Q**: Do I need Penumbra or anything else?<br/>
 **A**: Only for Emote Swap, you will need Penumbra and to be synced/paired with other people. Emote swap creates an animation mod and requires other people to be able to see them.
