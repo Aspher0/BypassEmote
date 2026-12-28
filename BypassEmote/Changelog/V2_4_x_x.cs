@@ -15,6 +15,7 @@ public class V2_4_x_x : BaseChangelogVersion
     {
         CreateV2_4_0_1(),
         CreateV2_4_0_3(),
+        CreateV2_4_0_4(),
     };
 
     private static ChangelogVersion CreateV2_4_0_1()
@@ -104,6 +105,22 @@ public class V2_4_x_x : BaseChangelogVersion
                     "It is now either \"Never\" or \"Allowed\", and \"Allowed\" is the default.", Blue, 1),
                 EntryBullet("Rewrote some of the settings descriptions to make them clearer.", White, 1),
                 EntryBullet("Various technical enhancements.", White, 1),
+            }
+        };
+
+    private static ChangelogVersion CreateV2_4_0_4()
+        => new ChangelogVersion
+        {
+            Version = new(2, 4, 0, 4),
+            Date = "28-12-2026",
+            Title = "Cache break fixes",
+            TitleColor = Blue,
+            Description = "Fixes \"Always cache-break\" not working every time.",
+            Entries = new List<ChangelogEntry>
+            {
+                Header("Bug fixes", LightRed, 0, FontAwesomeIcon.Bug),
+                EntryBullet("Fixed \"Always cache-break\" sometimes playing the old loop of an emote with an intro after a mod change.", LightRed, 1),
+                EntryBullet("Fixed swapped emotes sometimes playing the old loop for the same reason.", White, 1),
             }
         };
 }

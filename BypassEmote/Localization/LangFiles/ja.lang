@@ -486,8 +486,6 @@ changelog.2.4.0.1.e862aedf =
 changelog.2.4.0.1.e94a5ffa = 
 # Source: Various technical enhancements.
 changelog.2.4.0.1.fe26324e = 
-# Source: Reworked /be sync.\nEvery character now sync the same way, and VFXs and sounds sync should now be fixed.
-changelog.2.4.0.3.2e90d60c = 
 # Source: New Features
 changelog.2.4.0.3.36f4e595 = 
 # Source: Sync fixes
@@ -498,6 +496,8 @@ changelog.2.4.0.3.4e52bc27 =
 changelog.2.4.0.3.51808142 = 
 # Source: Bug fixes
 changelog.2.4.0.3.60586b6e = 
+# Source: Reworked /be sync.\nEvery character now syncs the same way, and VFXs and sounds sync should now be fixed.
+changelog.2.4.0.3.69eef3d3 = 
 # Source: Syncing during an emote's intro now restarts the intro instead of skipping to the loop.
 changelog.2.4.0.3.acfa1183 = 
 # Source: Rewrote some of the settings descriptions to make them clearer.
@@ -510,6 +510,16 @@ changelog.2.4.0.3.d80295d6 =
 changelog.2.4.0.3.dde5cc54 = 
 # Source: Various technical enhancements.
 changelog.2.4.0.3.fe26324e = 
+# Source: Cache break fixes
+changelog.2.4.0.4.12a460b8 = 
+# Source: Fixed swapped emotes sometimes playing the old loop for the same reason.
+changelog.2.4.0.4.385c3b24 = 
+# Source: Bug fixes
+changelog.2.4.0.4.60586b6e = 
+# Source: Fixed "Always cache-break" sometimes playing the old loop of an emote with an intro after a mod change.
+changelog.2.4.0.4.b893ffc8 = 
+# Source: Fixes "Always cache-break" not working every time.
+changelog.2.4.0.4.b9650cae = 
 # Source: You cannot bypass this emote right now.
 chat.cannot_bypass_now = 現在このエモートはバイパスできません。
 # Source: Error trying to process command

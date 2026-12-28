@@ -279,8 +279,6 @@ public sealed partial class SwapOrchestrator
         return true;
     }
 
-    private static readonly TimeSpan PoseCacheBreakLifetime = TimeSpan.FromMinutes(2);
-
     private void ArmPoseCacheBreak(EmoteController.PoseType poseType, byte poseIndex)
     {
         if (Service.Rebinder is not { Ready: true } rebinder)
@@ -298,7 +296,7 @@ public sealed partial class SwapOrchestrator
             return;
         }
 
-        rebinder.ArmEach(pose, PoseCacheBreakLifetime);
+        rebinder.Arm(pose);
     }
 
     private EmoteAttributes? PoseFamilyEmoteFor(EmoteController.PoseType poseType, byte poseIndex)

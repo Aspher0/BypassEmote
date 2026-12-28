@@ -19,11 +19,7 @@ public sealed unsafe class AnimationRebinder : IDisposable
         "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 30 41 8B F1 49 8B E8 44 8B F2 "
         + "48 8B F9 E8";
 
-    private static readonly TimeSpan ArmLifetime = TimeSpan.FromSeconds(10);
-
-    private readonly object _gate = new();
-
-    private readonly Dictionary<int, ArmedGroup> _armed = [];
+    private readonly ArmedTimelines _armed = new();
 
     public delegate void UnbindDelegate(nint binding);
 
@@ -33,8 +29,6 @@ public sealed unsafe class AnimationRebinder : IDisposable
     public NoireHook<UnbindDelegate>? UnbindHook { get; }
 
     public NoireHook<PackRequestDelegate>? PackRequestHook { get; }
-
-    private sealed record ArmedGroup(uint EmoteRowId, IReadOnlyList<ushort> TimelineIds, DateTime ExpiresUtc);
 
     public readonly record struct BoundView(nint Binding, int RowId, bool Bound);
 
@@ -89,8 +83,7 @@ public sealed unsafe class AnimationRebinder : IDisposable
         PackRequestHook?.Dispose();
         UnbindHook?.Dispose();
 
-        lock (_gate)
-            _armed.Clear();
+        _armed.Clear();
     }
 
     public bool Ready => UnbindHook is { IsDisposed: false }
@@ -115,15 +108,7 @@ public sealed unsafe class AnimationRebinder : IDisposable
         if (!Ready || emote.AnimationTimelineIds is not { Count: > 0 } timelineIds)
             return;
 
-        var group = new ArmedGroup(emote.RowId, timelineIds, DateTime.UtcNow + ArmLifetime);
-
-        lock (_gate)
-        {
-            DropExpired();
-
-            foreach (var timelineId in timelineIds)
-                _armed[timelineId] = group;
-        }
+        _armed.Arm(timelineIds, DateTime.UtcNow);
 
         Log.Debug($"Armed a fresh bind for {NameOf(emote)} ({string.Join(", ", timelineIds)}).",
             LogPrefix);
@@ -132,41 +117,9 @@ public sealed unsafe class AnimationRebinder : IDisposable
     private static string NameOf(EmoteAttributes emote)
         => string.IsNullOrEmpty(emote.Command) ? $"emote {emote.RowId}" : $"/{emote.Command}";
 
-    public void ArmEach(EmoteAttributes emote, TimeSpan lifetime)
-    {
-        if (!Ready || emote.AnimationTimelineIds is not { Count: > 0 } timelineIds)
-            return;
-
-        var expiresUtc = DateTime.UtcNow + lifetime;
-
-        lock (_gate)
-        {
-            DropExpired();
-
-            foreach (var timelineId in timelineIds)
-                _armed[timelineId] = new ArmedGroup(emote.RowId, [timelineId], expiresUtc);
-        }
-
-        Log.Debug($"Armed a fresh bind for each of {NameOf(emote)}'s timelines "
-            + $"({string.Join(", ", timelineIds)}), for {lifetime.TotalSeconds:0}s.", LogPrefix);
-    }
-
     public bool TakeFresh(nint owner, int timelineId)
     {
-        ArmedGroup? group;
-
-        lock (_gate)
-        {
-            DropExpired();
-
-            if (!_armed.TryGetValue(timelineId, out group))
-                return false;
-
-            foreach (var armedId in group.TimelineIds)
-                _armed.Remove(armedId);
-        }
-
-        if (UnbindHook is not { IsDisposed: false } unbind || owner == 0)
+        if (UnbindHook is not { IsDisposed: false } unbind || !_armed.TryTake(owner, timelineId, DateTime.UtcNow))
             return false;
 
         var evicted = 0;
@@ -192,30 +145,6 @@ public sealed unsafe class AnimationRebinder : IDisposable
             + $"entr{(evicted == 1 ? "y" : "ies")}. Pack cache skipped once.", LogPrefix);
 
         return true;
-    }
-
-    private void DropExpired()
-    {
-        if (_armed.Count == 0)
-            return;
-
-        var now = DateTime.UtcNow;
-        List<int>? stale = null;
-
-        foreach (var (timelineId, group) in _armed)
-        {
-            if (group.ExpiresUtc > now)
-                continue;
-
-            stale ??= [];
-            stale.Add(timelineId);
-        }
-
-        if (stale == null)
-            return;
-
-        foreach (var timelineId in stale)
-            _armed.Remove(timelineId);
     }
 
     private static List<BoundView> Read(nint owner)
